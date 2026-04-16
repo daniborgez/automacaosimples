@@ -25,5 +25,13 @@ for botao in lista_tamanho_texto:
         botao.click()
         break
 
+#navegando em outra aba
+navegador.get("https://pt.wikipedia.org/wiki/Kendall_Jenner")
+
+#escrever na navegacao
+campo_de_pesquisa = navegador.find_element("class name", "cdx-text-input__input")
+campo_de_pesquisa.send_keys("Kris Jenner")
+campo_de_pesquisa.click()
+
 # durar mais tempo na tela
 time.sleep(10)
