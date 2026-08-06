@@ -1,37 +1,60 @@
-# documentação do selenium : https://selenium-python.readthedocs.io/
-from selenium import webdriver
 import time
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
-# abrir o navegador 
-navegador = webdriver.Chrome()
+try:
+    print("Iniciando o navegador Chrome...")
+    navegador = webdriver.Chrome()
 
-# acessar um site
-navegador.get("https://pt.wikipedia.org/wiki/Kylie_Jenner")
+    print("Acessando a Wikipedia (Kylie Jenner)...")
+    navegador.get("https://pt.wikipedia.org/wiki/Kylie_Jenner")
+    navegador.maximize_window()
 
-# colocar o navegador em tela cheia
-navegador.maximize_window()
+    wait = WebDriverWait(navegador, 10)
 
-# selecionar um elemento na tela
-logo_wiki = navegador.find_element("class name","mw-logo")
+    # Clica na logo da Wikipedia
+    logo_wiki = wait.until(
+        EC.element_to_be_clickable((By.CLASS_NAME, "mw-logo"))
+    )
+    logo_wiki.click()
 
-# clicar em um elemento
-logo_wiki.click()
+    # Procura o botão 'Escuro' (garantindo espera do carregamento)
+    print("Tentando alterar o tema...")
+    time.sleep(2)  # Pausa simples para aguardar animação do menu
+    lista_tamanho_texto = navegador.find_elements(
+        By.CLASS_NAME, "cdx-label__label__text"
+    )
 
-#encontrar varios elementos
-lista_tamanho_texto = navegador.find_elements("class name", "cdx-label__label__text")
+    for botao in lista_tamanho_texto:
+        if "Escuro" in botao.text:
+            botao.click()
+            print("Tema 'Escuro' selecionado com sucesso!")
+            break
 
-for botao in lista_tamanho_texto:
-    if "Escuro" in botao.text:
-        botao.click()
-        break
+    # Navega para Kendall Jenner
+    print("Acessando a página da Kendall Jenner...")
+    navegador.get("https://pt.wikipedia.org/wiki/Kendall_Jenner")
 
-#navegando em outra aba
-navegador.get("https://pt.wikipedia.org/wiki/Kendall_Jenner")
+    # Localiza o campo de busca
+    campo_de_pesquisa = wait.until(
+        EC.element_to_be_clickable(
+            (By.CLASS_NAME, "cdx-text-input__input")
+        )
+    )
 
-#escrever na navegacao
-campo_de_pesquisa = navegador.find_element("class name", "cdx-text-input__input")
-campo_de_pesquisa.send_keys("Kris Jenner")
-campo_de_pesquisa.click()
+    # Interação no Terminal com o Usuário
+    pesquisa = input("Escreva o que deseja pesquisar na Wikipedia: ")
+    campo_de_pesquisa.send_keys(pesquisa)
+    campo_de_pesquisa.send_keys(Keys.ENTER)
 
-# durar mais tempo na tela
-time.sleep(10)
+    print("Pesquisa enviada! Aguardando resultado...")
+    time.sleep(10)
+
+except Exception as e:
+    print(f"\n Ocorreu um erro durante a execução: {e}")
+
+finally:
+    input("\nPressione ENTER para fechar o programa...")
